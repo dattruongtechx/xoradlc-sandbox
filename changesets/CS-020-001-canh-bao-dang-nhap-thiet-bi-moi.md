@@ -1,6 +1,6 @@
 ---
 id: WO-2026-020/changeset-001
-version: 2
+version: 3
 status: awaiting_review
 produced_by: xora-dev
 inputs:
@@ -13,7 +13,7 @@ approved_at: null
 
 # Changeset: Cảnh báo đăng nhập từ thiết bị mới (WO-2026-020)
 
-Nhánh: `admin/WO-2026-020`, tạo từ `main`, đã map bằng `xdlc link WO-2026-020 --step impl`. Commit code: `0d68b19` (`feat(devices): cảnh báo đăng nhập từ thiết bị mới [WO-2026-020]`). Hồ sơ này ở commit riêng ngay sau. PR: xem mô tả PR trên GitHub.
+Nhánh: `admin/WO-2026-020`, tạo từ `main`, đã map bằng `xdlc link WO-2026-020 --step impl`. Commit code: `0d68b19` (`feat(devices): cảnh báo đăng nhập từ thiết bị mới [WO-2026-020]`). Hồ sơ này ở commit riêng ngay sau. PR: [#5](https://github.com/dattruongtechx/xoradlc-sandbox/pull/5).
 
 Agent không đọc được nội dung WO-2026-020 trên Xora DLC: phiên làm việc không có MCP Xora. Yêu cầu R1–R7 dưới đây lấy từ plan mà Developer đã duyệt. Mọi điểm agent tự suy ra đều ghi `[GIẢ ĐỊNH]`. **Cần đối chiếu với WO trước khi duyệt.**
 
@@ -128,7 +128,18 @@ Chạy `python3 -m unittest tests.test_devices -v`. Kiểm tay trong Python vớ
 - Nội dung push và nhãn `"thiết bị mới"` do AI tự đặt.
 - Không có HTTP layer hay lớp auth. Chưa chạy trên Python 3.10+.
 
+## Sai khác so với chuẩn
+
+| Mục chuẩn | Mức | Tình trạng | Người chấp nhận | Thời điểm | Lý do |
+|---|---|---|---|---|---|
+| 1. Truy vết (mã `REQ-xxx`, version thiết kế) | 🔴 | chưa phản hồi | | | Agent không đọc được WO-2026-020; yêu cầu R1–R7 lấy từ plan, chưa map sang mã REQ thật |
+| 3. Phần do AI sinh (cột đã đọc kỹ) | 🔴 | chưa phản hồi | | | Developer chưa xác nhận đã đọc vùng nào |
+| 4. Thay đổi cấu hình (giá trị theo môi trường) | 🔴 | chưa phản hồi | | | Chưa có giá trị UAT/PROD cho `MBANK_DEVICE_TRUST_DAYS`, `MBANK_HOTLINE` |
+| 6. Kết quả kiểm tại chỗ (lint, độ phủ, Python 3.10+) | 🔴 | chưa phản hồi | | | Repo không có linter/công cụ độ phủ; máy chỉ có Python 3.9.6 |
+| 7. Quét bảo mật | 🔴 | chưa phản hồi | | | Chưa chạy SAST, quét phụ thuộc, quét secret |
+
 ## Nhật ký thay đổi
 
 - v1: bản đầu, `status: draft`.
 - v2: Developer bảo commit và mở PR vào `main`. Điền commit `0d68b19`, `status: awaiting_review`.
+- v3: Developer bảo lập changeset, đẩy lên và chuyển bước cho QC; không trả lời khối cảnh báo lệch chuẩn. Nộp nguyên trạng, thêm mục *Sai khác so với chuẩn* (`chưa phản hồi`), điền PR #5.
