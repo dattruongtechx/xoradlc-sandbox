@@ -1,11 +1,15 @@
 ---
 id: WO-2026-020/changeset-001
-version: 4
+version: 5
 status: awaiting_review
 produced_by: xora-dev
 inputs:
-  - path: WO-2026-020 (Xora DLC)
-    version: chưa đọc được nội dung; làm theo plan Developer duyệt trong phiên Kiro CLI
+  - path: BRD-020 (OUT-020-01, Xora DLC)
+    version: v1 (nháp v0.1 do AI soạn, BA chưa rà)
+  - path: Thiết kế OUT-020-02 (Xora DLC)
+    version: v1 (nháp v0.1 do AI soạn, Tech lead chưa rà)
+  - path: plan Developer duyệt trong phiên Kiro CLI (R1–R7)
+    version: không có version
 commits: [0d68b19]
 approved_by: null
 approved_at: null
@@ -15,7 +19,7 @@ approved_at: null
 
 Nhánh: `admin/WO-2026-020`, tạo từ `main`, đã map bằng `xdlc link WO-2026-020 --step impl`. Commit code: `0d68b19` (`feat(devices): cảnh báo đăng nhập từ thiết bị mới [WO-2026-020]`). Hồ sơ này ở commit riêng ngay sau. PR: [#5](https://github.com/dattruongtechx/xoradlc-sandbox/pull/5).
 
-Agent không đọc được nội dung WO-2026-020 trên Xora DLC: phiên làm việc không có MCP Xora. Yêu cầu R1–R7 dưới đây lấy từ plan mà Developer đã duyệt. Mọi điểm agent tự suy ra đều ghi `[GIẢ ĐỊNH]`. **Cần đối chiếu với WO trước khi duyệt.**
+Code được làm theo plan R1–R7 mà Developer duyệt, khi agent chưa đọc được WO. Từ v5, R1–R7 được đối chiếu với BRD-020 v1 và thiết kế OUT-020-02 v1 (mục 1A). Cả hai tài liệu vẫn là bản nháp chưa người rà, nên kết quả có thể phải làm lại. Điểm agent tự suy ra ghi `[GIẢ ĐỊNH]`. **Có điểm code lệch BRD (mục 1A), cần Developer quyết trước khi duyệt.**
 
 ## 1. Truy vết
 
@@ -31,6 +35,20 @@ Agent không đọc được nội dung WO-2026-020 trên Xora DLC: phiên làm 
 | Thiếu `device_id` → `VALIDATION_ERROR` | `[GIẢ ĐỊNH]` Q-04 | Làm (cả khi thiếu `customer_id` / `request_id`) | `on_login_success` | `ValidationTest.test_missing_device_id_rejected` |
 | Gọi lặp cùng `request_id` không push lại | `convention.md` mục 3 | Làm, TTL 24 giờ (`IDEMPOTENCY_TTL`) | `_idem` | `IdempotencyTest.*` |
 | Đăng nhập đồng thời cùng thiết bị mới chỉ cảnh báo một lần | Plan | Làm, khoá theo `customer_id` | `_customer_lock` | `ConcurrencyTest.*` |
+
+## 1A. Đối chiếu với BRD-020 v1 / thiết kế OUT-020-02 v1 (thêm ở v5)
+
+| REQ | Nội dung (BRD) | Ưu tiên | Tình trạng trong code | Ghi chú |
+|---|---|---|---|---|
+| REQ-001 | Phát hiện đăng nhập từ thiết bị mới | Must | Làm (R1, R5, R7) | Code thêm hạn tin cậy N ngày (R4, mặc định 90). BRD chỉ nói "chưa có trong danh sách"; thiết kế nhắc 24 giờ (ADR-01/04). Chưa khớp, cần xác nhận |
+| REQ-002 | Push tới **mọi thiết bị đã biết** trong ≤ 1 phút | Must | Làm một phần | `Notifier.push(customer_id, ...)` gửi theo khách; code không chọn từng thiết bị đã biết. Chưa kiểm ≤ 1 phút |
+| REQ-003 | "Không phải tôi" + xác thực | Must | **Chưa làm** | Thiết kế chặn triển khai chính thức đến khi SEC-D03/Q-02 xong. Khớp Q-03 cũ của hồ sơ (nút "Không phải tôi") |
+| REQ-004 | Xác thực bổ sung khi chuyển khoản lớn từ thiết bị mới <24h | Should | **Chưa làm** | Thiết kế chặn đến khi SEC-D03/Q-03/Q-05 xong |
+| REQ-005 | Gửi **SMS** cảnh báo | Must | **Chưa làm, lệch BRD** | Plan R2 "chỉ push, không SMS" mâu thuẫn BRD. Developer cần chọn bên |
+| REQ-006 | Nội dung có tên máy, **hệ điều hành**, thời gian; không có số tài khoản, số dư, mã đăng nhập, IP | Must | Làm một phần | Push có tên thiết bị + giờ + hotline, **thiếu hệ điều hành**. Không có IP / `device_id` |
+| EX-08 / Q-07 | Thiếu thông tin thiết bị | - | **Lệch** | Thiết kế tạm: không chặn đăng nhập, không cảnh báo. Code trả `VALIDATION_ERROR` (Q-04 cũ) |
+
+Trạng thái tài liệu nguồn: SEC-D03 (🔴, dữ liệu xác thực mức Hạn chế thiếu căn cứ thu thập) chưa đóng. Q-02, Q-03, Q-05 của thiết kế chỉ là giả định tạm của Tech lead. Shared context chưa có quyết định (DEC) nào.
 
 ## 2. Phạm vi thay đổi
 
@@ -118,7 +136,8 @@ Chạy `python3 -m unittest tests.test_devices -v`. Kiểm tay trong Python vớ
 
 ## 13. Giới hạn đã biết và câu hỏi mở
 
-- **Chưa có nội dung WO-2026-020.** Toàn bộ yêu cầu lấy từ plan; cần đối chiếu REQ, tiêu chí chấp nhận và phân loại dữ liệu.
+- Code làm theo plan R1–R7, không theo BRD. Mục 1A liệt kê chỗ lệch: REQ-005 (SMS), REQ-006 (thiếu hệ điều hành), REQ-002 (đối tượng nhận push), EX-08 (thiếu `device_id`), hạn tin cậy N ngày. REQ-003/004 chưa làm vì thiết kế đang chặn.
+- Q-01..Q-04 của hồ sơ khác với Q-02/Q-03/Q-05/Q-07 của thiết kế. Cần ánh xạ khi có DEC chính thức.
 - Q-01: Lần đăng nhập đầu tiên của khách có cần cảnh báo không? Hiện chọn không.
 - Q-02: Giá trị N chính thức là bao nhiêu? Hiện là 90, cấu hình được.
 - Q-03: Push có cần nút "Không phải tôi" không? Hiện không có.
@@ -132,7 +151,8 @@ Chạy `python3 -m unittest tests.test_devices -v`. Kiểm tay trong Python vớ
 
 | Mục chuẩn | Mức | Tình trạng | Người chấp nhận | Thời điểm | Lý do |
 |---|---|---|---|---|---|
-| 1. Truy vết (mã `REQ-xxx`, version thiết kế) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Agent không đọc được WO-2026-020; yêu cầu R1–R7 lấy từ plan, chưa map sang mã REQ thật |
+| 1. Truy vết (mã `REQ-xxx`, version thiết kế) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Đã map REQ ở mục 1A; cột Truy vết mục 1 vẫn theo R1–R7 |
+| Lệch BRD: REQ-005 (SMS), REQ-006 (thiếu hệ điều hành), REQ-002, EX-08, hạn tin cậy N ngày | 🔴 | Phát hành nguyên trạng (theo code hiện tại) | Developer (chưa ghi tên) | 2026-12-01 | Developer chọn giữ code, chờ BA/PO/Tech lead xác nhận. Chưa có DEC chính thức |
 | 3. Phần do AI sinh (cột đã đọc kỹ) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Developer chưa xác nhận đã đọc vùng nào |
 | 4. Thay đổi cấu hình (giá trị theo môi trường) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Chưa có giá trị UAT/PROD cho `MBANK_DEVICE_TRUST_DAYS`, `MBANK_HOTLINE` |
 | 6. Kết quả kiểm tại chỗ (lint, độ phủ, Python 3.10+) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Repo không có linter/công cụ độ phủ; máy chỉ có Python 3.9.6 |
@@ -144,3 +164,4 @@ Chạy `python3 -m unittest tests.test_devices -v`. Kiểm tay trong Python vớ
 - v2: Developer bảo commit và mở PR vào `main`. Điền commit `0d68b19`, `status: awaiting_review`.
 - v3: Developer bảo lập changeset, đẩy lên và chuyển bước cho QC; không trả lời khối cảnh báo lệch chuẩn. Nộp nguyên trạng, thêm mục *Sai khác so với chuẩn* (`chưa phản hồi`), điền PR #5.
 - v4: Developer chọn `phát hành`: giữ nguyên nội dung, 5 điểm lệch chuẩn đổi tình trạng sang `Phát hành nguyên trạng` (2026-12-01). Cột *Người chấp nhận* chưa có tên, Developer tự điền.
+- v5 (nộp): Developer chọn lập hồ sơ theo code hiện tại, đẩy lên và chuyển bước; `status: awaiting_review`. Không sửa code. Đối chiếu BRD/thiết kế: Thêm mục 1A, cập nhật `inputs`, mục 13. Phát hiện lệch BRD (REQ-005, REQ-006, REQ-002, EX-08). Các điểm lệch ghi trong *Sai khác so với chuẩn* với tình trạng `Phát hành nguyên trạng`. Cột *Người chấp nhận* chưa có tên, Developer tự điền.
