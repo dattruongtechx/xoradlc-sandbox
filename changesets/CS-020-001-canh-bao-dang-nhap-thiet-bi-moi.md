@@ -1,6 +1,6 @@
 ---
 id: WO-2026-020/changeset-001
-version: 3
+version: 4
 status: awaiting_review
 produced_by: xora-dev
 inputs:
@@ -132,14 +132,15 @@ Chạy `python3 -m unittest tests.test_devices -v`. Kiểm tay trong Python vớ
 
 | Mục chuẩn | Mức | Tình trạng | Người chấp nhận | Thời điểm | Lý do |
 |---|---|---|---|---|---|
-| 1. Truy vết (mã `REQ-xxx`, version thiết kế) | 🔴 | chưa phản hồi | | | Agent không đọc được WO-2026-020; yêu cầu R1–R7 lấy từ plan, chưa map sang mã REQ thật |
-| 3. Phần do AI sinh (cột đã đọc kỹ) | 🔴 | chưa phản hồi | | | Developer chưa xác nhận đã đọc vùng nào |
-| 4. Thay đổi cấu hình (giá trị theo môi trường) | 🔴 | chưa phản hồi | | | Chưa có giá trị UAT/PROD cho `MBANK_DEVICE_TRUST_DAYS`, `MBANK_HOTLINE` |
-| 6. Kết quả kiểm tại chỗ (lint, độ phủ, Python 3.10+) | 🔴 | chưa phản hồi | | | Repo không có linter/công cụ độ phủ; máy chỉ có Python 3.9.6 |
-| 7. Quét bảo mật | 🔴 | chưa phản hồi | | | Chưa chạy SAST, quét phụ thuộc, quét secret |
+| 1. Truy vết (mã `REQ-xxx`, version thiết kế) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Agent không đọc được WO-2026-020; yêu cầu R1–R7 lấy từ plan, chưa map sang mã REQ thật |
+| 3. Phần do AI sinh (cột đã đọc kỹ) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Developer chưa xác nhận đã đọc vùng nào |
+| 4. Thay đổi cấu hình (giá trị theo môi trường) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Chưa có giá trị UAT/PROD cho `MBANK_DEVICE_TRUST_DAYS`, `MBANK_HOTLINE` |
+| 6. Kết quả kiểm tại chỗ (lint, độ phủ, Python 3.10+) | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Repo không có linter/công cụ độ phủ; máy chỉ có Python 3.9.6 |
+| 7. Quét bảo mật | 🔴 | Phát hành nguyên trạng | Developer (chưa ghi tên) | 2026-12-01 | Chưa chạy SAST, quét phụ thuộc, quét secret |
 
 ## Nhật ký thay đổi
 
 - v1: bản đầu, `status: draft`.
 - v2: Developer bảo commit và mở PR vào `main`. Điền commit `0d68b19`, `status: awaiting_review`.
 - v3: Developer bảo lập changeset, đẩy lên và chuyển bước cho QC; không trả lời khối cảnh báo lệch chuẩn. Nộp nguyên trạng, thêm mục *Sai khác so với chuẩn* (`chưa phản hồi`), điền PR #5.
+- v4: Developer chọn `phát hành`: giữ nguyên nội dung, 5 điểm lệch chuẩn đổi tình trạng sang `Phát hành nguyên trạng` (2026-12-01). Cột *Người chấp nhận* chưa có tên, Developer tự điền.
